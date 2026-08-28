@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Artisan {
+  id                String    @id @default(uuid())
+  name              String
+  phone             String    @unique
+  preferredLanguage String    @default("hi") @map("preferred_language")
+  region            String?
+  craftCluster      String?   @map("craft_cluster")
+  gstOrUdyamId      String?   @map("gst_or_udyam_id")
+  bankDetailsEnc    Bytes?    @map("bank_details_enc")
+  kycStatus         String    @default("pending") @map("kyc_status")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  products          Product[]
+  certificates      Certificate[]
+
+  @@map("artisans")
+}
+
+model Channel {
+  id       String @id @default(uuid())
+  name     String @unique
+  feeType  String @map("fee_type")
+  feeValue Decimal @map("fee_value") @db.Decimal(6, 3)
+  status   String @default("not_connected")
+  syncs    ListingChannelSync[]
+  orders   Order[]
+
+  @@map("channels")
+}
+
+model Product {
+  id               String   @id @default(uuid())
+  artisanId        String   @map("artisan_id")
+  artisan          Artisan  @relation(fields: [artisanId], references: [id], onDelete: Cascade)
+  photoUrls        String[] @map("photo_urls")
+  voiceNoteUrl     String?  @map("voice_note_url")
+
+  aiTitle          String?  @map("ai_title")
+  aiDescription    String?  @map("ai_description")
+  aiCategory       String?  @map("ai_category")
+  aiMaterials      String[] @map("ai_materials")
+  aiRegion         String?  @map("ai_region")
+  aiTags           String[] @map("ai_tags")
+  aiPriceLow       Decimal? @map("ai_price_low") @db.Decimal(10, 2)
+  aiPriceHigh      Decimal? @map("ai_price_high") @db.Decimal(10, 2)
+  aiPriceReason    String?  @map("ai_price_reason")
+
+  finalTitle       String?  @map("final_title")
+  finalDescription String?  @map("final_description")
+  finalPrice       Decimal? @map("final_price") @db.Decimal(10, 2)
+  finalTags        String[] @map("final_tags")
+
+  status           String   @default("draft")
+  certificateId    String?  @map("certificate_id")
+
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at")
+
+  certificate      Certificate?          @relation("ProductCertificate")
+  syncs            ListingChannelSync[]
+  orders           Order[]
+
+  @@map("products")
+}
+
+model Certificate {
+  id         String   @id @default(uuid())
+  productId  String   @unique @map("product_id")
+  product    Product  @relation("ProductCertificate", fields: [productId], references: [id], onDelete: Cascade)
+  artisanId  String   @map("artisan_id")
+  artisan    Artisan  @relation(fields: [artisanId], references: [id], onDelete: Cascade)
+  issuedAt   DateTime @default(now()) @map("issued_at")
+  hash       String
+  qrPayload  String   @map("qr_payload")
+
+  @@map("certificates")
+}
+
+model ListingChannelSync {
+  id                  String    @id @default(uuid())
+  productId           String    @map("product_id")
+  product             Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  channelId           String    @map("channel_id")
+  channel             Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  status              String    @default("pending")
+  externalListingUrl  String?   @map("external_listing_url")
+  lastSyncedAt        DateTime? @map("last_synced_at")
+
+  @@unique([productId, channelId])
+  @@map("listing_channel_syncs")
+}
+
+model Order {
+  id            String    @id @default(uuid())
+  productId     String    @map("product_id")
+  product       Product   @relation(fields: [productId], references: [id])
+  channelId     String    @map("channel_id")
+  channel       Channel   @relation(fields: [channelId], references: [id])
+  buyerName     String?   @map("buyer_name")
+  buyerContact  String?   @map("buyer_contact")
+  quantity      Int       @default(1)
+  amount        Decimal   @db.Decimal(10, 2)
+  netToArtisan  Decimal   @map("net_to_artisan") @db.Decimal(10, 2)
+  status        String    @default("placed")
+  acceptBy      DateTime? @map("accept_by")
+  shipBy        DateTime? @map("ship_by")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@map("orders")
+}

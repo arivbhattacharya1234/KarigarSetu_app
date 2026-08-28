@@ -1,0 +1,74 @@
+:root {
+  --terracotta: #B85042;
+  --terracotta-dark: #4A2318;
+  --terracotta-dark-2: #5E2E20;
+  --sand: #E7E8D1;
+  --sand-2: #DCDDC3;
+  --sage: #5F7A6E;
+  --sage-2: #A7BEAE;
+  --text-dark: #3E2723;
+  --cream: #FBF9F3;
+
+  --radius: 15px;
+  --font-display: "Fraunces", serif;
+  --font-body: "Manrope", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--text-dark);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3 { font-family: var(--font-display); margin: 0 0 8px; }
+
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px;
+  background: var(--terracotta-dark);
+  color: var(--sand);
+  padding: 24px 16px;
+  flex-shrink: 0;
+}
+.sidebar .brand { font-family: var(--font-display); font-size: 20px; color: white; margin-bottom: 28px; }
+.sidebar a {
+  display: block;
+  color: var(--sand-2);
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.sidebar a.active, .sidebar a:hover { background: var(--terracotta); color: white; }
+
+.main { flex: 1; padding: 32px 40px; }
+
+.card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: 0 1px 3px rgba(74, 35, 24, 0.08);
+  border: 1px solid var(--sand-2);
+}
+
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.stat-value { font-family: var(--font-display); font-size: 30px; color: var(--terracotta); }
+.stat-label { font-size: 13px; color: var(--sage); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--sage); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; padding: 10px 12px; border-bottom: 2px solid var(--sand-2); }
+td { padding: 12px; border-bottom: 1px solid var(--sand); }
+
+.badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge.live, .badge.synced, .badge.verified, .badge.connected { background: #E4EDE8; color: var(--sage); }
+.badge.draft, .badge.pending { background: var(--sand); color: var(--terracotta-dark-2); }
+.badge.failed { background: #F6DEDB; color: var(--terracotta); }
+
+.pagetitle { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+.pagetitle p { color: var(--sage); margin: 4px 0 0; font-size: 14px; }
